@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block nav_upload %}active text-electric border-r-4 border-electric bg-electric/10{% endblock %}
+
+{% block content %}
+<div class="flex flex-col items-center justify-center min-h-[calc(100vh-140px)] space-y-10">
+    <!-- Header Section -->
+    <div class="text-center space-y-4 relative z-10 w-full max-w-3xl">
+        <h2 class="text-4xl md:text-5xl font-heading font-bold text-white tracking-tight">
+            Solar Panel <span class="text-electric animate-pulse">Fault Detection</span>
+        </h2>
+        <p class="text-gray-400 text-lg">
+            Upload high-resolution solar panel imagery for AI-powered multi-fault analysis and localized prediction processing.
+        </p>
+    </div>
+
+    <!-- Main Upload Card -->
+    <div class="glass relative rounded-3xl p-1 md:p-2 w-full max-w-2xl glow-border z-10 bg-navy-900/60 shadow-2xl">
+        <div class="bg-navy-900 border border-white/5 rounded-2xl p-6 md:p-10 w-full flex flex-col items-center relative overflow-hidden">
+            <!-- decorative background in card -->
+            <div class="absolute -right-20 -top-20 bg-electric/10 w-64 h-64 rounded-full blur-[80px] pointer-events-none"></div>
+            <div class="absolute -left-20 -bottom-20 bg-blue-600/10 w-64 h-64 rounded-full blur-[80px] pointer-events-none"></div>
+
+            <form action="/predict" method="POST" enctype="multipart/form-data" id="uploadForm" class="w-full flex flex-col items-center relative z-10">
+                
+                <div id="dropZone" class="w-full border-2 border-dashed border-gray-600/80 rounded-2xl p-8 md:p-12 text-center hover:border-electric hover:bg-electric/5 transition-all duration-300 cursor-pointer relative group">
+                    <input type="file" name="file" id="fileInput" required class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20" onchange="previewFile()" accept="image/*">
+                    
+                    <div id="uploadPlaceholder" class="flex flex-col items-center pointer-events-none">
+                        <div class="w-20 h-20 rounded-full bg-navy-800/80 flex items-center justify-center mb-6 text-electric shadow-[0_0_20px_rgba(0,240,255,0.1)] ring-1 ring-white/10 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-cloud-arrow-up text-3xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-heading font-semibold text-white mb-2 group-hover:text-electric transition-colors">Drag & Drop Image Here</h3>
+                        <p class="text-sm text-gray-400 mb-6">Supports JPG, PNG, JPEG (Max 10MB)</p>
+                        <button type="button" class="px-6 py-2.5 rounded-full bg-navy-800 border border-gray-600 text-gray-300 group-hover:border-electric group-hover:bg-electric/10 transition-all font-medium">
+                            <i class="fa-solid fa-folder-open mr-2"></i> Browse Files
+                        </button>
+                    </div>
+
+                    <div id="imagePreviewContainer" class="hidden flex-col items-center pointer-events-auto relative z-30">
+                        <div class="relative w-full max-w-sm mb-4">
+                            <img id="imagePreview" class="w-full h-48 md:h-64 rounded-xl object-contain shadow-lg ring-1 ring-white/10 bg-navy-900/50">
+                            <button type="button" onclick="clearFile()" class="absolute -top-3 -right-3 w-8 h-8 flex items-center justify-center bg-alert hover:bg-red-500 text-white rounded-full shadow-lg transition-transform hover:scale-110">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        <p id="fileName" class="text-electric font-medium bg-navy-800 px-4 py-1.5 rounded-lg border border-electric/30 text-sm"></p>
+                    </div>
+                </div>
+
+                <div class="w-full mt-8 flex flex-col items-center justify-center">
+                    <button type="submit" id="submitBtn" class="px-10 py-4 bg-electric hover:bg-blue-400 text-navy-900 font-bold rounded-xl text-lg w-full md:w-3/4 shadow-[0_0_20px_rgba(0,240,255,0.3)] transition-all transform hover:scale-105 flex items-center justify-center gap-3">
+                        <i class="fa-solid fa-microchip"></i> Run AI Analysis
+                    </button>
+                </div>
+                
+                <div id="loadingIndicator" class="mt-8 hidden flex-col items-center w-full">
+                    <div class="relative">
+                        <div class="w-16 h-16 border-4 border-navy-800 border-t-electric rounded-full animate-spin"></div>
+                        <div class="absolute inset-0 flex items-center justify-center text-electric">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                    </div>
+                    <p class="text-electric mt-4 font-medium animate-pulse tracking-wide text-lg">Running YOLO Network...</p>
+                    <div class="w-64 h-2 bg-navy-800 rounded-full mt-4 overflow-hidden border border-white/5">
+                         <div class="h-full bg-electric rounded-full animate-[shimmer_1.5s_infinite]" style="width: 100%"></div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function previewFile() {
+        const fileInput = document.getElementById('fileInput');
+        const file = fileInput.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('uploadPlaceholder').classList.add('hidden');
+                
+                const previewContainer = document.getElementById('imagePreviewContainer');
+                previewContainer.classList.remove('hidden');
+                previewContainer.classList.add('flex');
+                
+                document.getElementById('imagePreview').src = e.target.result;
+                document.getElementById('fileName').innerText = file.name;
+            }
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function clearFile() {
+        document.getElementById('fileInput').value = '';
+        document.getElementById('uploadPlaceholder').classList.remove('hidden');
+        
+        const previewContainer = document.getElementById('imagePreviewContainer');
+        previewContainer.classList.add('hidden');
+        previewContainer.classList.remove('flex');
+    }
+
+    document.getElementById('uploadForm').addEventListener('submit', function(e) {
+        if (!document.getElementById('fileInput').files.length) {
+            e.preventDefault();
+            alert("No file selected.");
+            return;
+        }
+        document.getElementById('submitBtn').classList.add('hidden');
+        document.getElementById('dropZone').classList.add('opacity-50', 'pointer-events-none');
+        document.getElementById('loadingIndicator').classList.remove('hidden');
+        document.getElementById('loadingIndicator').classList.add('flex');
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <div>
+        <h2 class="text-3xl font-heading font-bold text-white">Analysis Result</h2>
+        <p class="text-gray-400 mt-1 flex items-center gap-2">
+            Inspection ID: <span class="font-mono text-gray-300">#INSP-{{ range(1000, 9999) | random }}</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-gray-600"></span>
+            <span>Just now</span>
+        </p>
+    </div>
+    <a href="/" class="px-5 py-2.5 bg-navy-800 border border-gray-700 hover:border-electric hover:text-electric transition rounded-lg text-gray-300 flex items-center gap-2 font-medium">
+        <i class="fa-solid fa-arrow-left"></i> New Scan
+    </a>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 max-w-7xl mx-auto">
+    <!-- Left: Image Preview -->
+    <div class="lg:col-span-5 glass rounded-2xl p-2 relative overflow-hidden glow-border group">
+        <div class="absolute top-4 left-4 z-20">
+            <span class="bg-navy-900/80 backdrop-blur text-xs px-3 py-1.5 rounded border border-white/10 text-gray-200 uppercase tracking-widest font-semibold flex items-center gap-2 shadow-lg">
+                <div class="w-2 h-2 rounded-full bg-neon animate-pulse"></div> Processed
+            </span>
+        </div>
+        <!-- Scanline overlay -->
+        <div class="absolute inset-0 bg-[linear-gradient(transparent_50%,rgba(0,240,255,0.05)_50%)] bg-[length:100%_4px] pointer-events-none z-10 opacity-50 block"></div>
+        <!-- Scanning bar animation -->
+        <div class="absolute top-0 left-0 right-0 h-1 bg-electric z-20 shadow-[0_0_15px_rgba(0,240,255,0.8)] animate-[scan_3s_ease-in-out_infinite]"></div>
+        
+        <img src="/{{ image }}" class="w-full h-auto rounded-xl object-cover relative z-0 transition duration-700 group-hover:scale-105" style="max-height: 500px;" alt="Scanned Solar Panel">
+        
+        <!-- Animated Corner brackets -->
+        <div class="absolute top-6 left-6 w-8 h-8 border-t-2 border-l-2 border-electric z-10 transition-all duration-300 group-hover:-translate-x-2 group-hover:-translate-y-2"></div>
+        <div class="absolute top-6 right-6 w-8 h-8 border-t-2 border-r-2 border-electric z-10 transition-all duration-300 group-hover:translate-x-2 group-hover:-translate-y-2"></div>
+        <div class="absolute bottom-6 left-6 w-8 h-8 border-b-2 border-l-2 border-electric z-10 transition-all duration-300 group-hover:-translate-x-2 group-hover:translate-y-2"></div>
+        <div class="absolute bottom-6 right-6 w-8 h-8 border-b-2 border-r-2 border-electric z-10 transition-all duration-300 group-hover:translate-x-2 group-hover:translate-y-2"></div>
+    </div>
+
+    <!-- Right: Metrics -->
+    <div class="lg:col-span-7 space-y-6">
+        
+        <!-- Primary Fault Card -->
+        <div class="glass rounded-2xl p-8 border-l-4 relative overflow-hidden
+            {% if severity == 'No Fault' %} border-neon text-neon 
+            {% elif severity in ['Moderate', 'Low'] %} border-warn text-warn
+            {% else %} border-alert text-alert text-glow {% endif %}">
+            
+            <div class="absolute -right-10 -top-10 opacity-5">
+                <i class="fa-solid fa-microchip text-9xl"></i>
+            </div>
+            
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 relative z-10 gap-4">
+                <div>
+                    <h4 class="text-sm text-gray-400 uppercase tracking-widest mb-1 font-medium">Detected Anomaly</h4>
+                    <h3 class="text-4xl sm:text-5xl font-heading font-bold text-white tracking-tight">{{ prediction }}</h3>
+                </div>
+                
+                <div class="sm:text-right">
+                    <h4 class="text-sm text-gray-400 uppercase tracking-widest mb-1 font-medium hidden sm:block">Severity Status</h4>
+                    <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-navy-900/50 border backdrop-blur
+                        {% if severity == 'No Fault' %} border-neon/50 text-neon shadow-[0_0_15px_rgba(57,255,20,0.2)]
+                        {% elif severity in ['Moderate', 'Low'] %} border-warn/50 text-warn shadow-[0_0_15px_rgba(255,140,0,0.2)]
+                        {% else %} border-alert/50 text-alert shadow-[0_0_15px_rgba(255,0,60,0.2)] {% endif %} font-semibold">
+                        <i class="fa-solid 
+                            {% if severity == 'No Fault' %} fa-shield-check
+                            {% elif severity in ['Moderate', 'Low'] %} fa-triangle-exclamation
+                            {% else %} fa-radiation animate-pulse {% endif %}"></i>
+                        {{ severity }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Confidence Bar -->
+            <div class="space-y-3 mt-4 relative z-10">
+                <div class="flex justify-between text-sm items-end">
+                    <span class="text-gray-400 font-medium">Neural Net Confidence</span>
+                    <span class="text-electric text-xl font-mono font-bold">{{ confidence }}%</span>
+                </div>
+                <div class="w-full bg-navy-900 rounded-full h-4 border border-white/10 overflow-hidden shadow-inner p-0.5">
+                    <div class="bg-gradient-to-r from-blue-600 to-electric h-full rounded-full relative shadow-[0_0_10px_rgba(0,240,255,0.5)]" style="width: {{ confidence }}%">
+                        <div class="absolute inset-0 bg-white/20 animate-[shimmer_2s_infinite]"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Maintenance Action -->
+            <div class="glass rounded-xl p-6 relative overflow-hidden group">
+                <div class="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition duration-300"></div>
+                <div class="flex items-center gap-4 mb-5">
+                    <div class="w-12 h-12 rounded-lg bg-electric/10 text-electric flex items-center justify-center border border-electric/20 shadow-[0_0_10px_rgba(0,240,255,0.1)]">
+                        <i class="fa-solid fa-screwdriver-wrench text-2xl"></i>
+                    </div>
+                    <h4 class="font-heading font-semibold text-white text-lg">Recommended Action</h4>
+                </div>
+                <p class="text-gray-300 text-lg leading-relaxed">{{ maintenance }}</p>
+                <div class="mt-6 pt-4 border-t border-white/10 flex justify-between items-center text-sm">
+                    <span class="text-gray-500">Suggested Dept</span>
+                    <span class="text-gray-200 font-medium bg-white/5 px-3 py-1 rounded text-xs">Field Operations</span>
+                </div>
+            </div>
+
+            <!-- Estimated Impact -->
+            <div class="glass rounded-xl p-6 relative overflow-hidden group">
+                 <div class="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition duration-300"></div>
+                <div class="flex items-center gap-4 mb-5">
+                    <div class="w-12 h-12 rounded-lg border border-alert/30 text-alert flex items-center justify-center bg-alert/5 shadow-[0_0_10px_rgba(255,0,60,0.1)]">
+                        <i class="fa-solid fa-bolt-slash text-2xl"></i>
+                    </div>
+                    <h4 class="font-heading font-semibold text-white text-lg">Est. Efficiency Loss</h4>
+                </div>
+                <p class="text-4xl font-heading font-bold 
+                    {% if severity == 'No Fault' %} text-neon
+                    {% elif severity == 'Critical' %} text-alert text-glow
+                    {% else %} text-warn {% endif %}">
+                    {% if severity == 'No Fault' %} <span class="text-gray-400 text-2xl">Optimal Status</span>
+                    {% elif prediction == 'Dusty' %} ~8 - 15%
+                    {% elif prediction == 'Bird-drop' %} ~5 - 10%
+                    {% elif prediction == 'Snow-Covered' %} ~40 - 100%
+                    {% elif prediction == 'Electrical-damage' %} ~100%
+                    {% elif prediction == 'Physical-Damage' %} High Loss
+                    {% else %} Unknown
+                    {% endif %}
+                </p>
+                <div class="mt-5 pt-4 border-t border-white/10 flex justify-between items-center text-sm">
+                    <span class="text-gray-500">Priority Level</span>
+                    <span class="{% if severity in ['Critical', 'High'] %}text-alert font-bold{% else %}text-gray-300{% endif %} tracking-wider uppercase text-xs">{{ severity }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Insights -->
+        <div class="glass rounded-xl p-6 relative">
+            <h4 class="font-heading font-semibold text-white mb-5 flex items-center gap-3 text-lg">
+                <i class="fa-solid fa-brain text-electric"></i> AI Diagnostic Insights
+            </h4>
+            <div class="space-y-4">
+                <div class="flex items-start gap-4 bg-navy-900/60 p-4 rounded-lg border border-white/5 shadow-inner">
+                    <div class="mt-1 w-6 h-6 rounded-full bg-electric/20 flex flex-shrink-0 items-center justify-center">
+                        <i class="fa-solid fa-crosshairs text-electric text-xs"></i>
+                    </div>
+                    <p class="text-sm text-gray-300 leading-relaxed">Vision model classified visual morphology matching standard signature traits of <strong class="text-electric">{{ prediction }}</strong> with {{ confidence }}% structural certainty.</p>
+                </div>
+                {% if severity in ['Critical', 'High'] %}
+                <div class="flex items-start gap-4 bg-alert/10 p-4 rounded-lg border border-alert/30">
+                    <div class="mt-1 w-6 h-6 rounded-full bg-alert/20 flex flex-shrink-0 items-center justify-center animate-pulse">
+                        <i class="fa-solid fa-circle-exclamation text-alert text-xs"></i>
+                    </div>
+                    <p class="text-sm text-alert leading-relaxed">Immediate dispatch required. Potential string disconnection or collateral thermal runaway risks identified. Isolate circuit string before inspection.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes scan {
+    0% { top: 0; opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+}
+</style>
+{% endblock %}
